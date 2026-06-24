@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tomasia Mine | Проходка</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+
+    <nav>
+        <a href="/" class="logo">TOMASIA MINE</a>
+        <div class="nav-links">
+            <a href="/">Главная</a>
+            <a href="/servers">О серверах</a>
+            <a href="/pass" class="active">Проходка</a>
+            <a href="/rules">Правила</a>
+            <a href="/staff">Администрация</a>
+            <% if (isAdmin) { %>
+                <a href="/admin" style="color: gold; font-weight: bold;">⚙️ Админка</a>
+            <% } %>
+        </div>
+        <div>
+            <% if (user) { %> 
+                <span style="color: #a0a0c0; font-size: 0.9rem;">Привет, <%= user.username %></span>
+                <a href="/logout" style="color: #ff4757; text-decoration: none; margin-left: 15px;">Выйти</a>
+            <% } else { %> 
+                <a href="/auth/discord" class="btn-login">Войти</a> 
+            <% } %>
+        </div>
+    </nav>
+
+    <div class="pass-container">
+        <% if (user) { %>
+            <div class="pass-card">
+                <h2>Оформление проходки</h2>
+                <p style="color: #a0a0c0; margin-bottom: 25px;">
+                    Сервер: <strong style="color: #bd00ff;">Tomasia | Mine | Mods</strong>
+                </p>
+                
+                <form action="/create-payment" method="POST">
+                    <input type="hidden" name="discordId" value="<%= user.id %>">
+                    <input type="text" name="minecraftNick" placeholder="Твой ник в Minecraft" required autocomplete="off">
+                    <button type="submit" class="btn-buy">💳 Купить за <%= data.settings.passPrice %>₽</button>
+                </form>
+                
+                <p style="font-size: 0.85rem; color: #666; margin-top: 20px; line-height: 1.5;">
+                    🔒 Безопасная оплата через защищенный шлюз.<br>
+                    Роль выдается ботом автоматически в течение 60 секунд.
+                </p>
+            </div>
+        <% } else { %>
+            <div class="pass-card">
+                <h2>Требуется авторизация</h2>
+                <p style="color: #a0a0c0; margin-bottom: 25px;">
+                    Чтобы купить проходку и автоматически получить роль, войди в свой Discord-аккаунт.
+                </p>
+                <a href="/auth/discord" class="btn-login" style="display: inline-block; padding: 15px 40px; font-size: 1.1rem;">
+                    Войти через Discord
+                </a>
+            </div>
+        <% } %>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const particleCount = 100;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 1 - 0.5;
+                this.speedY = Math.random() * 1 - 0.5;
+                this.opacity = Math.random() * 0.5 + 0.2;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0;
+                if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0;
+                if (this.y < 0) this.y = canvas.height;
+            }
+
+            draw() {
+                ctx.fillStyle = `rgba(189, 0, 255, ${this.opacity})`;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
